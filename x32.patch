@@ -9,14 +9,3 @@
      // x86_64 Linux, BSD uses FS
      __asm__("mov %%fs:%c1, %0" : "=r" (tid) : "i" (2 * sizeof(void*)) : );
  #elif defined(Q_PROCESSOR_X86_64) && defined(Q_OS_WIN) && defined(Q_CC_MSVC)
---- qt-everywhere-src-6.4.0/qtquick3d/src/3rdparty/embree/common/sys/platform.h.orig	2022-09-23 17:56:15.000000000 +0200
-+++ qt-everywhere-src-6.4.0/qtquick3d/src/3rdparty/embree/common/sys/platform.h	2022-11-04 18:30:31.728307534 +0100
-@@ -32,7 +32,7 @@
- #endif
- 
- /* detect 64 bit platform */
--#if defined(__X86_64__) || defined(__aarch64__)
-+#if (defined(__X86_64__) && !defined(__ILP32__)) || defined(__aarch64__)
- #define __64BIT__
- #endif
- 

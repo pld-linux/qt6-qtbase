@@ -115,7 +115,7 @@
 
 Summary:	Qt6 Library
 Summary(pl.UTF-8):	Biblioteka Qt6
-Name:		qt6
+Name:		qt6-qtbase
 Version:	6.12.1
 Release:	1
 License:	LGPL v3 or GPL v2 or GPL v3 or commercial
@@ -125,10 +125,6 @@ Source0:	https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/
 Patch0:		system-cacerts.patch
 Patch3:		no-implicit-sse2.patch
 Patch4:		x32.patch
-Patch6:		qtquick3d-6.6.2-gcc14.patch
-Patch7:		glib2.78-glibc2.43.patch
-Patch8:		qdoc-clang22.patch
-Patch9:		qdoc-clang23.patch
 URL:		https://www.qt.io/
 %{?with_directfb:BuildRequires:	DirectFB-devel}
 BuildRequires:	EGL-devel
@@ -3721,21 +3717,17 @@ narzędzia.
 
 %prep
 %setup -q -n qtbase-everywhere-src-%{version}
-%patch -P0 -p1
-%patch -P3 -p1
-%patch -P4 -p1
-%patch -P6 -p1 -d qtquick3d
-%patch -P7 -p1
-%patch -P8 -p1
-%patch -P9 -p1 -d qttools
+%patch -P0 -p2
+%patch -P3 -p2
+%patch -P4 -p2
 
-%{__sed} -i -e 's,usr/X11R6/,usr/,g' qtbase/mkspecs/linux-g++-64/qmake.conf
+%{__sed} -i -e 's,usr/X11R6/,usr/,g' mkspecs/linux-g++-64/qmake.conf
 
 # change QMAKE FLAGS to build
 %{__sed} -i -e '
 	s|^\(QMAKE_CC *\)=.*gcc|\1= %{__cc}|;
 	s|^\(QMAKE_CXX *\)=.*g++|\1= %{__cxx}|;
-	' qtbase/mkspecs/common/g++-base.conf
+	' mkspecs/common/g++-base.conf
 %{__sed} -i -e '
 	s|^\(QMAKE_CFLAGS_RELEASE_WITH_DEBUGINFO *\)+=.*|\1+= %{rpmcppflags} %{rpmcflags} -g|;
 	s|^\(QMAKE_CXXFLAGS_RELEASE_WITH_DEBUGINFO *\)+=.*|\1+= %{rpmcppflags} %{rpmcxxflags} -g|;
@@ -3744,30 +3736,20 @@ narzędzia.
 	s|^\(QMAKE_CFLAGS_DEBUG *\)+=.*|\1+= %{debugcflags}|;
 	s|^\(QMAKE_CXXFLAGS_DEBUG *\)+=.*|\1+= %{debugcflags}|;
 	s|^\(QMAKE_LFLAGS *\)+=.*|\1+= %{rpmldflags}|;
-	' qtbase/mkspecs/common/gcc-base.conf
+	' mkspecs/common/gcc-base.conf
 
 # define QMAKE_STRIP to true, so we get useful -debuginfo pkgs
 %{__sed} -i -e '
 	s|^\(QMAKE_STRIP *\)=.*|\1= :|;
 	s|^\(QMAKE_STRIPFLAGS_LIB *\)+=.*|\1+= :|;
-	' qtbase/mkspecs/common/linux.conf
+	' mkspecs/common/linux.conf
 
 %{__sed} -E -i -e '1s,#!\s*/usr/bin/env\s+python3(\s|$),#!%{__python3}\1,' \
-	qtbase/mkspecs/features/uikit/devices.py \
-	qtbase/util/testrunner/qt-testrunner.py
-
-%{__sed} -E -i -e '1s,#!\s*/usr/bin/env\s+node(\s|$),#!/usr/bin/node\1,' \
-	qtwebchannel/examples/webchannel/qwclient/qwclient.js
-
-%{__sed} -E -i -e '1s,#!\s*/usr/bin/env\s+sh(\s|$),#!%{__sh}\1,' \
-	qtdoc/examples/demos/qtjennydemo/qtjenny_general/gradlew
-
-%{__sed} -E -i -e '1s,#!\s*/usr/bin/env\s+bash(\s|$),#!%{__bash}\1,' \
-	qtdoc/examples/demos/qtjennydemo/qtjenny_callback/gradlew \
-	qtdoc/examples/demos/qtjennydemo/qtjenny_baseclass/gradlew
+	mkspecs/features/uikit/devices.py \
+	util/testrunner/qt-testrunner.py
 
 %build
-export LD_LIBRARY_PATH=$(pwd)/build/qtbase/%{_lib}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}
+export LD_LIBRARY_PATH=$(pwd)/build/%{_lib}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}
 # We're using samurai instead of ninja because the latter
 # cannot be told what command line flags to use globally
 %cmake -B build \
@@ -3864,7 +3846,7 @@ export LDFLAGS="%{rpmldflags}"
 %{__cmake} --build build --verbose %{_smp_mflags}
 
 %if %{with doc}
-export QT_PLUGIN_PATH="$(pwd)/build/qtbase/%{_lib}/qt6/plugins"
+export QT_PLUGIN_PATH="$(pwd)/build/%{_lib}/qt6/plugins"
 %{__cmake} --build build --target docs --verbose %{_smp_mflags}
 %endif
 
@@ -4013,29 +3995,9 @@ find_qt6_qm()
 }
 
 echo '%defattr(644,root,root,755)' > qtbase.lang
-echo '%defattr(644,root,root,755)' > assistant.lang
-echo '%defattr(644,root,root,755)' > designer.lang
-echo '%defattr(644,root,root,755)' > linguist.lang
-echo '%defattr(644,root,root,755)' > qt_help.lang
-echo '%defattr(644,root,root,755)' > qtconnectivity.lang
-echo '%defattr(644,root,root,755)' > qtdeclarative.lang
-echo '%defattr(644,root,root,755)' > qtlocation.lang
-echo '%defattr(644,root,root,755)' > qtmultimedia.lang
-echo '%defattr(644,root,root,755)' > qtserialport.lang
-echo '%defattr(644,root,root,755)' > qtwebsockets.lang
 %if %{with doc}
 find_qt6_qm qt >> qtbase.lang
 find_qt6_qm qtbase >> qtbase.lang
-find_qt6_qm assistant >> assistant.lang
-find_qt6_qm designer >> designer.lang
-find_qt6_qm linguist >> linguist.lang
-find_qt6_qm qt_help >> qt_help.lang
-find_qt6_qm qtconnectivity >> qtconnectivity.lang
-find_qt6_qm qtdeclarative >> qtdeclarative.lang
-find_qt6_qm qtlocation >> qtlocation.lang
-find_qt6_qm qtmultimedia >> qtmultimedia.lang
-find_qt6_qm qtserialport >> qtserialport.lang
-find_qt6_qm qtwebsockets >> qtwebsockets.lang
 %endif
 
 install -d $RPM_BUILD_ROOT%{qt6dir}/plugins/styles
