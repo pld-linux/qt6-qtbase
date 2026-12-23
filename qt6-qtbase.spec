@@ -116,12 +116,12 @@
 Summary:	Qt6 Library
 Summary(pl.UTF-8):	Biblioteka Qt6
 Name:		qt6
-Version:	6.11.3
+Version:	6.12.1
 Release:	1
 License:	LGPL v3 or GPL v2 or GPL v3 or commercial
 Group:		X11/Libraries
-Source0:	https://download.qt.io/official_releases/qt/6.11/%{version}/single/qt-everywhere-src-%{version}.tar.xz
-# Source0-md5:	f5bc717bd4ec3e5058391a96f6418c98
+Source0:	https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qtbase-everywhere-src-%{version}.tar.xz
+# Source0-md5:	c6543c882c2bf040302030c289744dd9
 Patch0:		system-cacerts.patch
 Patch3:		no-implicit-sse2.patch
 Patch4:		x32.patch
@@ -3720,7 +3720,7 @@ metaobiektów (moc), kompilator interfejsów użytkownika (uic) i podobne
 narzędzia.
 
 %prep
-%setup -q -n qt-everywhere-src-%{version}
+%setup -q -n qtbase-everywhere-src-%{version}
 %patch -P0 -p1
 %patch -P3 -p1
 %patch -P4 -p1
