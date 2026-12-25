@@ -184,6 +184,7 @@ BuildRequires:	poppler-cpp-devel
 BuildRequires:	protobuf-c-devel
 BuildRequires:	protobuf-devel
 BuildRequires:	pulseaudio-devel
+%{?with_doc:BuildRequires:	qt5-assistant}
 BuildRequires:	python3 >= 1:3.8
 BuildRequires:	python3-devel-tools
 BuildRequires:	python3-html5lib
@@ -1208,13 +1209,6 @@ DESTDIR=$RPM_BUILD_ROOT %{__cmake} --install build/
 
 %if %{with doc}
 DESTDIR=$RPM_BUILD_ROOT %{__cmake} --build build/ --target install_docs
-
-# qtopenapi component not built yet (TODO)
-%{__rm} -r $RPM_BUILD_ROOT%{_docdir}/qt6-doc/qtopenapi
-%{__rm} $RPM_BUILD_ROOT%{_docdir}/qt6-doc/qtopenapi.qch
-
-# junk
-%{__rm} -r $RPM_BUILD_ROOT%{qt6dir}/mkspecs/qtdoc_dummy_file.txt
 %endif
 
 # test libraries, not needed?
@@ -1266,21 +1260,6 @@ for dir in qt* ; do
 	mkdir -p $RPM_BUILD_ROOT%{_examplesdir}/qt6/$dir
 	cp -a $dir/examples/* $RPM_BUILD_ROOT%{_examplesdir}/qt6/$dir/
 done
-
-# find_lang --with-qm supports only PLD qt3/qt4 specific %{_localedir}/*/LC_MESSAGES layout
-find_qt6_qm()
-{
-	name="$1"
-	find $RPM_BUILD_ROOT%{_datadir}/qt6/translations -name "${name}_*.qm" | \
-		sed -e "s:^$RPM_BUILD_ROOT::" \
-		    -ne 's:\(.*/'$name'_\)\([a-z][a-z][a-z]\?\)\(_[A-Z][A-Z]\)\?\(\.qm\)$:%lang(\2\3) \1\2\3\4:p'
-}
-
-echo '%defattr(644,root,root,755)' > qtbase.lang
-%if %{with doc}
-find_qt6_qm qt >> qtbase.lang
-find_qt6_qm qtbase >> qtbase.lang
-%endif
 
 install -d $RPM_BUILD_ROOT%{qt6dir}/plugins/styles
 
@@ -1348,22 +1327,21 @@ rm -rf $RPM_BUILD_ROOT
 %{qt6dir}/mkspecs/modules/qt_lib_concurrent.pri
 %{qt6dir}/modules/Concurrent.json
 
-%files -n Qt6Core -f qtbase.lang
+%files -n Qt6Core
 %defattr(644,root,root,755)
+%{_bindir}/qtpaths-qt6
 %{_libdir}/libQt6Core.so.*.*.*
 %ghost %{_libdir}/libQt6Core.so.6
 %dir %{_sysconfdir}/qt6
 %dir %{qt6dir}
 %dir %{qt6dir}/bin
+%attr(755,root,root) %{qt6dir}/bin/qtpaths*
 %dir %{qt6dir}/libexec
 %dir %{qt6dir}/mkspecs
 %dir %{qt6dir}/mkspecs/modules
 %dir %{qt6dir}/modules
 %dir %{qt6dir}/plugins
 %dir %{_datadir}/qt6
-%if %{with doc}
-%dir %{_datadir}/qt6/translations
-%endif
 
 %files -n Qt6Core-devel
 %defattr(644,root,root,755)
@@ -1444,14 +1422,7 @@ rm -rf $RPM_BUILD_ROOT
 %dir %{qt6dir}/plugins/imageformats
 %{qt6dir}/plugins/imageformats/libqgif.so
 %{qt6dir}/plugins/imageformats/libqico.so
-#%{qt6dir}/plugins/imageformats/libqicns.so
-#%{qt6dir}/plugins/imageformats/libqjp2.so
 %{qt6dir}/plugins/imageformats/libqjpeg.so
-#%{qt6dir}/plugins/imageformats/libqmng.so
-#%{qt6dir}/plugins/imageformats/libqtga.so
-#%{qt6dir}/plugins/imageformats/libqtiff.so
-#%{qt6dir}/plugins/imageformats/libqwbmp.so
-#%{qt6dir}/plugins/imageformats/libqwebp.so
 # loaded from src/gui/kernel/qplatforminputcontextfactory.cpp
 %dir %{qt6dir}/plugins/platforminputcontexts
 %{qt6dir}/plugins/platforminputcontexts/libcomposeplatforminputcontextplugin.so
@@ -1630,14 +1601,7 @@ rm -rf $RPM_BUILD_ROOT
 %{_libdir}/cmake/Qt6Gui/Qt6QIbusPlatformInputContextPlugin*.cmake
 %{_libdir}/cmake/Qt6Gui/Qt6QMinimalIntegrationPlugin*.cmake
 %{_libdir}/cmake/Qt6Gui/Qt6QOffscreenIntegrationPlugin*.cmake
-#%{_libdir}/cmake/Qt6Gui/Qt6QICNSPlugin*.cmake
-#%{_libdir}/cmake/Qt6Gui/Qt6QJp2Plugin*.cmake
-#%{_libdir}/cmake/Qt6Gui/Qt6QMngPlugin*.cmake
-#%{_libdir}/cmake/Qt6Gui/Qt6QTgaPlugin*.cmake
-#%{_libdir}/cmake/Qt6Gui/Qt6QTiffPlugin*.cmake
 %{_libdir}/cmake/Qt6Gui/Qt6QVkKhrDisplayIntegrationPlugin*.cmake
-#%{_libdir}/cmake/Qt6Gui/Qt6QWebpPlugin*.cmake
-#%{_libdir}/cmake/Qt6Gui/Qt6QWbmpPlugin*.cmake
 %{_libdir}/cmake/Qt6GuiPrivate
 %{_libdir}/cmake/Qt6GuiTools
 %{qt6dir}/mkspecs/modules/qt_lib_gui.pri
@@ -1840,10 +1804,11 @@ rm -rf $RPM_BUILD_ROOT
 %defattr(644,root,root,755)
 %{_libdir}/libQt6WaylandClient.so.*.*.*
 %ghost %{_libdir}/libQt6WaylandClient.so.6
+%{_libdir}/libQt6WlShellIntegration.so.*.*.*
+%ghost %{_libdir}/libQt6WlShellIntegration.so.6
 %attr(755,root,root) %{qt6dir}/libexec/qtwaylandscanner
 %{qt6dir}/plugins/platforms/libqwayland.so
 %dir %{qt6dir}/plugins/wayland-decoration-client
-#%{qt6dir}/plugins/wayland-decoration-client/libadwaita.so
 %{qt6dir}/plugins/wayland-decoration-client/libbradient.so
 %dir %{qt6dir}/plugins/wayland-graphics-integration-client
 %{qt6dir}/plugins/wayland-graphics-integration-client/libdmabuf-server.so
@@ -1853,8 +1818,6 @@ rm -rf $RPM_BUILD_ROOT
 %{qt6dir}/plugins/wayland-graphics-integration-client/libvulkan-server.so
 %dir %{qt6dir}/plugins/wayland-shell-integration
 %{qt6dir}/plugins/wayland-shell-integration/libfullscreen-shell-v1.so
-#%{qt6dir}/plugins/wayland-shell-integration/libivi-shell.so
-#%{qt6dir}/plugins/wayland-shell-integration/libqt-shell.so
 %{qt6dir}/plugins/wayland-shell-integration/libwl-shell-plugin.so
 %{qt6dir}/plugins/wayland-shell-integration/libxdg-shell.so
 
@@ -1862,7 +1825,11 @@ rm -rf $RPM_BUILD_ROOT
 %defattr(644,root,root,755)
 %{_libdir}/libQt6WaylandClient.so
 %{_libdir}/libQt6WaylandClient.prl
+%{_libdir}/libQt6WlShellIntegration.so
+%{_libdir}/libQt6WlShellIntegration.prl
 %{_includedir}/qt6/QtWaylandClient
+%{_includedir}/qt6/QtWaylandGlobal
+%{_includedir}/qt6/QtWlShellIntegration
 %dir %{_datadir}/qt6/wayland
 %{_datadir}/qt6/wayland/extensions
 %{_datadir}/qt6/wayland/protocols
@@ -1870,17 +1837,27 @@ rm -rf $RPM_BUILD_ROOT
 %{_libdir}/cmake/Qt6Gui/Qt6DmaBufServerBufferPlugin*.cmake
 %{_libdir}/cmake/Qt6Gui/Qt6DrmEglServerBufferPlugin*.cmake
 %{_libdir}/cmake/Qt6Gui/Qt6QWaylandIntegrationPlugin*.cmake
-#%{_libdir}/cmake/Qt6Gui/Qt6QWaylandAdwaitaDecorationPlugin*.cmake
 %{_libdir}/cmake/Qt6Gui/Qt6QWaylandBradientDecorationPlugin*.cmake
 %{_libdir}/cmake/Qt6Gui/Qt6QWaylandEglClientBufferPlugin*.cmake
 %{_libdir}/cmake/Qt6Gui/Qt6QWaylandFullScreenShellV1IntegrationPlugin*.cmake
+%{_libdir}/cmake/Qt6Gui/Qt6QWaylandWlShellIntegrationPlugin*.cmake
+%{_libdir}/cmake/Qt6Gui/Qt6QWaylandXdgShellIntegrationPlugin*.cmake
+%{_libdir}/cmake/Qt6Gui/Qt6ShmServerBufferPlugin*.cmake
+%{_libdir}/cmake/Qt6Gui/Qt6VulkanServerBufferPlugin*.cmake
 %{_libdir}/cmake/Qt6WaylandClient
 %{_libdir}/cmake/Qt6WaylandClientPrivate
+%{_libdir}/cmake/Qt6WaylandGlobalPrivate
 %{_libdir}/cmake/Qt6WaylandScannerTools
+%{_libdir}/cmake/Qt6WlShellIntegrationPrivate
 %{qt6dir}/metatypes/qt6waylandclient_metatypes.json
+%{qt6dir}/metatypes/qt6wlshellintegrationprivate_metatypes.json
 %{qt6dir}/mkspecs/modules/qt_lib_waylandclient.pri
 %{qt6dir}/mkspecs/modules/qt_lib_waylandclient_private.pri
+%{qt6dir}/mkspecs/modules/qt_lib_waylandglobal_private.pri
+%{qt6dir}/mkspecs/modules/qt_lib_wl_shell_integration_private.pri
 %{qt6dir}/modules/WaylandClient.json
+%{qt6dir}/modules/WaylandGlobalPrivate.json
+%{qt6dir}/modules/WlShellIntegrationPrivate.json
 
 %files -n Qt6Widgets
 %defattr(644,root,root,755)
@@ -1929,69 +1906,35 @@ rm -rf $RPM_BUILD_ROOT
 %if %{with doc}
 %files doc
 %defattr(644,root,root,755)
-%{_docdir}/qt6-doc/qtdoc
 %{_docdir}/qt6-doc/qmake
-%{_docdir}/qt6-doc/qtcmake
 %{_docdir}/qt6-doc/qtconcurrent
 %{_docdir}/qt6-doc/qtcore
 %{_docdir}/qt6-doc/qtdbus
 %{_docdir}/qt6-doc/qtgui
-%{_docdir}/qt6-doc/qtimageformats
 %{_docdir}/qt6-doc/qtnetwork
 %{_docdir}/qt6-doc/qtopengl
 %{_docdir}/qt6-doc/qtprintsupport
 %{_docdir}/qt6-doc/qtsql
 %{_docdir}/qt6-doc/qttestlib
+%{_docdir}/qt6-doc/qtwaylandclient
 %{_docdir}/qt6-doc/qtwidgets
 %{_docdir}/qt6-doc/qtxml
 
-%{_docdir}/qt6-doc/qtgraphs
-%{_docdir}/qt6-doc/qtgrpc
-%{_docdir}/qt6-doc/qthttpserver
-%{_docdir}/qt6-doc/qtlocation
-%{_docdir}/qt6-doc/qtprotobuf
-%{_docdir}/qt6-doc/qtqmlcompiler
-%{_docdir}/qt6-doc/qtqmlnetwork
-%if %{with qtquick3dphysics}
-%{_docdir}/qt6-doc/qtquick3dphysics
-%endif
-%{_docdir}/qt6-doc/qtquickeffectmaker
-%{_docdir}/qt6-doc/qtspatialaudio
-%{_docdir}/qt6-doc/qttexttospeech
-%{_docdir}/qt6-doc/qtwaylandclient
-
 %files doc-qch
 %defattr(644,root,root,755)
-%{_docdir}/qt6-doc/qtdoc.qch
 %{_docdir}/qt6-doc/qmake.qch
-%{_docdir}/qt6-doc/qtcmake.qch
 %{_docdir}/qt6-doc/qtconcurrent.qch
 %{_docdir}/qt6-doc/qtcore.qch
 %{_docdir}/qt6-doc/qtdbus.qch
 %{_docdir}/qt6-doc/qtgui.qch
-%{_docdir}/qt6-doc/qtimageformats.qch
 %{_docdir}/qt6-doc/qtnetwork.qch
 %{_docdir}/qt6-doc/qtopengl.qch
 %{_docdir}/qt6-doc/qtprintsupport.qch
 %{_docdir}/qt6-doc/qtsql.qch
 %{_docdir}/qt6-doc/qttestlib.qch
+%{_docdir}/qt6-doc/qtwaylandclient.qch
 %{_docdir}/qt6-doc/qtwidgets.qch
 %{_docdir}/qt6-doc/qtxml.qch
-
-%{_docdir}/qt6-doc/qtgraphs.qch
-%{_docdir}/qt6-doc/qtgrpc.qch
-%{_docdir}/qt6-doc/qthttpserver.qch
-%{_docdir}/qt6-doc/qtlocation.qch
-%{_docdir}/qt6-doc/qtprotobuf.qch
-%{_docdir}/qt6-doc/qtqmlcompiler.qch
-%{_docdir}/qt6-doc/qtqmlnetwork.qch
-%if %{with qtquick3dphysics}
-%{_docdir}/qt6-doc/qtquick3dphysics.qch
-%endif
-%{_docdir}/qt6-doc/qtquickeffectmaker.qch
-%{_docdir}/qt6-doc/qtspatialaudio.qch
-%{_docdir}/qt6-doc/qttexttospeech.qch
-%{_docdir}/qt6-doc/qtwaylandclient.qch
 %endif
 
 %files examples
@@ -2004,12 +1947,14 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/moc-qt6
 %{_bindir}/qdbuscpp2xml-qt6
 %{_bindir}/qdbusxml2cpp-qt6
-#%{_bindir}/qdoc-qt6
 %{_bindir}/qlalr-qt6
 %{_bindir}/qmake-qt6
 %{_bindir}/rcc-qt6
 %{_bindir}/uic-qt6
-%attr(755,root,root) %{qt6dir}/bin/androiddeployqt6
+%attr(755,root,root) %{qt6dir}/bin/androiddeployqt*
+%attr(755,root,root) %{qt6dir}/bin/androidtestrunner
+%attr(755,root,root) %{qt6dir}/bin/harmonydeployqt*
+%attr(755,root,root) %{qt6dir}/bin/harmonyostestrunner
 %attr(755,root,root) %{qt6dir}/bin/qdbuscpp2xml
 %attr(755,root,root) %{qt6dir}/bin/qdbusxml2cpp
 %attr(755,root,root) %{qt6dir}/bin/qmake
@@ -2017,6 +1962,7 @@ rm -rf $RPM_BUILD_ROOT
 %attr(755,root,root) %{qt6dir}/bin/qt-cmake
 %attr(755,root,root) %{qt6dir}/bin/qt-cmake-create
 %attr(755,root,root) %{qt6dir}/bin/qt-configure-module
+%attr(755,root,root) %{qt6dir}/bin/wasmdeployqt*
 %attr(755,root,root) %{qt6dir}/libexec/moc
 %attr(755,root,root) %{qt6dir}/libexec/qlalr
 %attr(755,root,root) %{qt6dir}/libexec/rcc
@@ -2049,6 +1995,7 @@ rm -rf $RPM_BUILD_ROOT
 %{qt6dir}/mkspecs/lynxos-*
 %{qt6dir}/mkspecs/macx-*
 %{qt6dir}/mkspecs/netbsd-*
+%{qt6dir}/mkspecs/ohos-clang
 %{qt6dir}/mkspecs/openbsd-*
 %{qt6dir}/mkspecs/qnx-*
 %{qt6dir}/mkspecs/solaris-*
