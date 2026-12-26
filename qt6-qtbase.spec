@@ -307,6 +307,7 @@ Summary:	Qt6 DBus library
 Summary(pl.UTF-8):	Biblioteka Qt6 DBus
 Group:		Libraries
 Requires:	Qt6Core = %{version}
+Requires:	Qt6Xml = %{version}
 Requires:	dbus-libs >= 1.2
 
 %description -n Qt6DBus
@@ -323,6 +324,7 @@ Summary(pl.UTF-8):	Biblioteka Qt6 DBus - pliki programistyczne
 Group:		Development/Libraries
 Requires:	Qt6Core-devel = %{version}
 Requires:	Qt6DBus = %{version}
+Requires:	Qt6Xml-devel = %{version}
 Requires:	dbus-devel >= 1.2
 
 %description -n Qt6DBus-devel
@@ -364,6 +366,7 @@ Group:		Libraries
 Requires:	Qt6Core = %{version}
 # for ibus platforminputcontext plugin
 Requires:	Qt6DBus = %{version}
+Requires:	Qt6OpenGL = %{version}
 # for compose platforminputcontext plugin
 Requires:	xorg-lib-libxkbcommon >= 0.9.0
 Suggests:	Qt6Gui-platform-xcb
@@ -624,6 +627,7 @@ Requires:	OpenGL-devel
 Requires:	Qt6Core-devel = %{version}
 Requires:	Qt6DBus-devel = %{version}
 Requires:	Qt6Gui = %{version}
+Requires:	Qt6OpenGL-devel = %{version}
 Requires:	Vulkan-Loader-devel
 Requires:	libpng-devel
 Requires:	xorg-lib-libxkbcommon-devel >= 0.9.0
@@ -696,7 +700,6 @@ Summary:	Qt6 OpenGL library
 Summary(pl.UTF-8):	Biblioteka Qt6 OpenGL
 Group:		Libraries
 Requires:	Qt6Core = %{version}
-Requires:	Qt6Gui = %{version}
 Requires:	Qt6Widgets = %{version}
 
 %description -n Qt6OpenGL
@@ -713,7 +716,6 @@ Summary(pl.UTF-8):	Biblioteka Qt6 OpenGL - pliki programistyczne
 Group:		Development/Libraries
 Requires:	OpenGL-devel
 Requires:	Qt6Core-devel = %{version}
-Requires:	Qt6Gui-devel = %{version}
 Requires:	Qt6OpenGL = %{version}
 Requires:	Qt6Widgets-devel = %{version}
 
