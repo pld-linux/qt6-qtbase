@@ -105,7 +105,7 @@ Summary:	Qt6 Library
 Summary(pl.UTF-8):	Biblioteka Qt6
 Name:		qt6-qtbase
 Version:	6.12.1
-Release:	1
+Release:	0.1
 License:	LGPL v3 or GPL v2 or GPL v3 or commercial
 Group:		X11/Libraries
 Source0:	https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qtbase-everywhere-src-%{version}.tar.xz
