@@ -4,6 +4,16 @@
 # Thus, for plugins separated into subpackages, we package plugins .cmake file
 # together with module, and the rest of .cmake files in appropriate -devel subpackage.
 #
+# Bootstrap order (WIP):
+# 1. --without doc
+#   qt6-qtbase
+#   qt6-qtshadertools
+#   qt6-qtsvg
+#   qt6-qtdeclarative
+#   qt6-qttools - this one provides qdoc
+# 2. Rebuild packages in 1. with doc
+# 3. Rest
+#
 # TODO:
 # - lipi bcond/BRs?
 # - -doc/-doc-qch mess: make packages per library (then split qt6-doc and qt6-doc-qch) or per submodule (like in qt5)?
