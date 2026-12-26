@@ -259,7 +259,6 @@ Summary:	Qt6 Concurrent library - development files
 Summary(pl.UTF-8):	Biblioteka Qt6 Concurrent - pliki programistyczne
 Group:		Development/Libraries
 Requires:	Qt6Concurrent = %{version}
-Requires:	Qt6Core-devel = %{version}
 
 %description -n Qt6Concurrent-devel
 Header files for Qt6 Concurrent library.
@@ -289,12 +288,12 @@ Summary:	Qt6 Core library - development files
 Summary(pl.UTF-8):	Biblioteka Qt6 Core - pliki programistyczne
 Group:		Development/Libraries
 Requires:	Qt6Core = %{version}
+Requires:	Qt6Concurrent-devel = %{version}
+Requires:	Qt6Sql-devel = %{version}
 %requires_ge	libicu-devel
 Requires:	libstdc++-devel >= 6:4.7
 Requires:	pcre2-16-devel >= 10.20
 Requires:	qt6-build = %{version}
-# for qtpaths, but it pulls also Qt6{Gui,Network,OpenGL,Widgets} (FIXME)
-Requires:	qt6-qttools = %{version}
 Requires:	zlib-devel >= 1.0.8
 
 %description -n Qt6Core-devel
@@ -778,7 +777,6 @@ oraz warstwę interfejsu użytkownika dla baz danych SQL.
 Summary:	Qt6 Sql library - development files
 Summary(pl.UTF-8):	Biblioteka Qt6 Sql - pliki programistyczne
 Group:		Development/Libraries
-Requires:	Qt6Core-devel = %{version}
 Requires:	Qt6Sql = %{version}
 
 %description -n Qt6Sql-devel
