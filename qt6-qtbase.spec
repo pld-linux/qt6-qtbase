@@ -1221,12 +1221,6 @@ DESTDIR=$RPM_BUILD_ROOT %{__cmake} --install build/
 DESTDIR=$RPM_BUILD_ROOT %{__cmake} --build build/ --target install_docs
 %endif
 
-# test libraries, not needed?
-# - Qt6TestInternalsPrivate
-%{__rm} -r $RPM_BUILD_ROOT%{_libdir}/cmake/Qt6TestInternalsPrivate
-%{__rm} $RPM_BUILD_ROOT%{_libdir}/qt6/mkspecs/modules/qt_lib_testinternals_private.pri
-%{__rm} $RPM_BUILD_ROOT%{_libdir}/qt6/modules/TestInternalsPrivate.json
-
 # internal files?
 %{__rm} $RPM_BUILD_ROOT%{_libdir}/qt6/mkspecs/REUSE.toml
 %{__rm} $RPM_BUILD_ROOT%{_libdir}/qt6/mkspecs/modules/README
@@ -1803,12 +1797,15 @@ rm -rf $RPM_BUILD_ROOT
 %{_libdir}/cmake/Qt6BuildInternals/QtStandaloneTestTemplateProject
 %{_libdir}/cmake/Qt6BuildInternals/StandaloneTests/QtBaseTestsConfig.cmake
 %{_libdir}/cmake/Qt6Test
+%{_libdir}/cmake/Qt6TestInternalsPrivate
 %{_libdir}/cmake/Qt6TestPrivate
 %attr(755,root,root) %{qt6dir}/libexec/qt-internal-configure-tests
 %{qt6dir}/metatypes/qt6test_metatypes.json
+%{qt6dir}/mkspecs/modules/qt_lib_testinternals_private.pri
 %{qt6dir}/mkspecs/modules/qt_lib_testlib.pri
 %{qt6dir}/mkspecs/modules/qt_lib_testlib_private.pri
 %{qt6dir}/modules/Test.json
+%{qt6dir}/modules/TestInternalsPrivate.json
 
 %files -n Qt6WaylandClient
 %defattr(644,root,root,755)
