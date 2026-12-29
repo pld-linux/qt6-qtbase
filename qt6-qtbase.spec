@@ -917,11 +917,8 @@ Group:		Libraries
 Requires:	Qt6Core = %{version}
 Requires:	Qt6DBus = %{version}
 Requires:	Qt6Gui = %{version}
-Requires:	Qt6Wayland = %{version}
 Requires:	wayland >= 1.15
 Requires:	xorg-lib-libxkbcommon >= 0.9.0
-# plugins/wayland-shell-integration/libwl-shell-plugin.so requires libQt6WlShellIntegration.so.6 [TODO: verify packaging]
-Requires:	Qt6WaylandCompositor = %{version}
 
 %description -n Qt6WaylandClient
 Qt6 WaylandClient library enables Qt applications to be run as Wayland
@@ -938,7 +935,6 @@ Group:		Development/Libraries
 Requires:	Qt6Core-devel = %{version}
 Requires:	Qt6DBus-devel = %{version}
 Requires:	Qt6Gui-devel = %{version}
-Requires:	Qt6Wayland-devel = %{version}
 Requires:	Qt6WaylandClient = %{version}
 Requires:	wayland-devel >= 1.4.0
 Requires:	xorg-lib-libxkbcommon-devel >= 0.9.0
