@@ -41,6 +41,8 @@
 %bcond_with	oci				# OCI (Oracle) support
 # -- SIMD CPU instructions
 %bcond_with	sse2				# use SSE2 instructions
+%bcond_with	sse3				# use SSE3 instructions (since: Intel middle Pentium4, AMD Athlon64)
+%bcond_with	ssse3				# use SSSE3 instructions (Intel since Core2, Via Nano)
 %bcond_with	sse41				# use SSE4.1 instructions (Intel since middle Core2)
 %bcond_with	sse42				# use SSE4.2 instructions (the same)
 %bcond_with	avx				# use AVX instructions (Intel since Sandy Bridge, AMD since Bulldozer)
@@ -1147,8 +1149,10 @@ export VERBOSE=1
 	-DQT_FEATURE_sql_psql=%{__ON_OFF pgsql} \
 	-DQT_FEATURE_sql_sqlite=%{__ON_OFF sqlite3} \
 	-DQT_FEATURE_sse2=%{__ON_OFF sse2} \
+	-DQT_FEATURE_sse3=%{__ON_OFF sse3} \
 	-DQT_FEATURE_sse4_1=%{__ON_OFF sse41} \
 	-DQT_FEATURE_sse4_2=%{__ON_OFF sse42} \
+	-DQT_FEATURE_ssse3=%{__ON_OFF ssse3} \
 	-DQT_FEATURE_system_doubleconversion=ON \
 	-DQT_FEATURE_system_freetype=ON \
 	-DQT_FEATURE_system_harfbuzz=ON \
