@@ -1206,7 +1206,6 @@ install -d $RPM_BUILD_ROOT%{qt6dir}/plugins/{iconengines,webview}
 	$RPM_BUILD_ROOT%{_pkgconfigdir}/*.pc
 
 # symlinks in system bin dir
-cd $RPM_BUILD_ROOT%{_bindir}
 for prog in \
 qdbuscpp2xml \
 qdbusxml2cpp \
@@ -1214,7 +1213,7 @@ qmake \
 qt-cmake \
 qtpaths \
 ; do
-	ln -sf ../%{_lib}/qt6/bin/${prog} ${prog}-qt6
+	ln -sfr $RPM_BUILD_ROOT%{qt6dir}/bin/${prog} $RPM_BUILD_ROOT%{_bindir}/${prog}-qt6
 done
 for prog in \
 moc \
@@ -1222,9 +1221,8 @@ qlalr \
 rcc \
 uic \
 ; do
-	ln -sf ../%{_lib}/qt6/libexec/${prog} ${prog}-qt6
+	ln -sfr $RPM_BUILD_ROOT%{qt6dir}/libexec/${prog} $RPM_BUILD_ROOT%{_bindir}/${prog}-qt6
 done
-cd -
 
 mkdir -p $RPM_BUILD_ROOT%{_examplesdir}/%{name}
 cp -a examples/* $RPM_BUILD_ROOT%{_examplesdir}/%{name}
