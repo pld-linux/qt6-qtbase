@@ -632,6 +632,7 @@ Summary(pl.UTF-8):	Biblioteka Qt6 InputSupport - pliki programistyczne
 Group:		Development/Libraries
 # for (subset of) Qt6Core headers
 Requires:	Qt6Core-devel = %{version}
+Requires:	Qt6DeviceDiscoverySupport-devel = %{version}
 
 %description -n Qt6InputSupport-devel
 Qt6 InputSupport library - development files.
