@@ -172,7 +172,7 @@ BuildRequires:	poppler-cpp-devel
 BuildRequires:	protobuf-c-devel
 BuildRequires:	protobuf-devel
 BuildRequires:	pulseaudio-devel
-%{?with_doc:BuildRequires:	qt5-doctools}
+%{?with_doc:BuildRequires:	qt6-doctools}
 BuildRequires:	python3 >= 1:3.8
 BuildRequires:	python3-devel-tools
 BuildRequires:	python3-html5lib
