@@ -4,21 +4,15 @@
 # Thus, for plugins separated into subpackages, we package plugins .cmake file
 # together with module, and the rest of .cmake files in appropriate -devel subpackage.
 #
-# Bootstrap order (WIP):
-# 1. --without doc
-#   qt6-qtbase
+# Bootstrap order:
+# 1. qt6-qtbase (can use old version for generating docs)
+# 2. --without doc
 #   qt6-qtshadertools
 #   qt6-qtsvg
 #   qt6-qtdeclarative
 #   qt6-qttools - this one provides qdoc
-# 2. Rebuild packages in 1. with doc
-# 3. Rest
-#
-# TODO:
-# - lipi bcond/BRs?
-# - -doc/-doc-qch mess: make packages per library (then split qt6-doc and qt6-doc-qch) or per submodule (like in qt5)?
-# - move files out of Qt6Qml/Qt6Qml-devel to packages they belong to
-# - build qtopenapi component (BR: maven)
+# 3. Rebuild packages from 2. with doc
+# 4. Rest
 #
 # Conditional build:
 # -- build targets
@@ -33,10 +27,8 @@
 %bcond_without	kms				# KMS platform support
 %bcond_without	libinput			# libinput support
 %bcond_with	opengl_desktop			# Use "desktop" OpenGL API
-%bcond_without	openxr				# XR devices support
 %bcond_with	gles				# Use OpenGL ES API
 %bcond_without	pch				# pch (pre-compiled headers) in qmake
-%bcond_without	statx				# build without statx()
 %bcond_with	systemd				# logging to journald
 %bcond_without	tslib				# tslib support
 # -- databases
@@ -49,8 +41,6 @@
 %bcond_with	oci				# OCI (Oracle) support
 # -- SIMD CPU instructions
 %bcond_with	sse2				# use SSE2 instructions
-%bcond_with	sse3				# use SSE3 instructions (since: Intel middle Pentium4, AMD Athlon64)
-%bcond_with	ssse3				# use SSSE3 instructions (Intel since Core2, Via Nano)
 %bcond_with	sse41				# use SSE4.1 instructions (Intel since middle Core2)
 %bcond_with	sse42				# use SSE4.2 instructions (the same)
 %bcond_with	avx				# use AVX instructions (Intel since Sandy Bridge, AMD since Bulldozer)
@@ -58,9 +48,6 @@
 # -- build system
 %bcond_with	samurai				# use ninja instead of samurai
 
-%ifnarch %{ix86} %{x8664} x32 sparc sparcv9 alpha ppc
-%undefine	with_ibase
-%endif
 %ifarch	athlon
 %define		with_3dnow	1
 %endif
@@ -73,9 +60,6 @@
 # QTBUG-36129
 %ifnarch %{arm} aarch64
 %define		with_red_reloc	1
-%endif
-%ifnarch %{x8664} aarch64
-%undefine	with_qtwebengine
 %endif
 %ifarch %{x86_with_sse} %{arm_with_neon}
 %define		with_simd	1
@@ -95,10 +79,6 @@
 %else
 %define		with_opengl_desktop	1
 %endif
-%endif
-
-%ifarch %{x8664} aarch64 armv7hl armv7hnl pentium4
-%define		with_qml_jit	1
 %endif
 
 Summary:	Qt6 Library
@@ -126,8 +106,6 @@ BuildRequires:	OpenGL-devel
 BuildRequires:	OpenGLESv2-devel
 %endif
 %{?with_gles:BuildRequires:	OpenGLESv3-devel}
-%{?with_openxr:BuildRequires:	OpenXR-devel >= 1.0.29}
-%{?with_qtwebengine:BuildRequires:	Qt6WebEngine-devel}
 BuildRequires:	Vulkan-Loader-devel
 BuildRequires:	alsa-lib-devel
 BuildRequires:	at-spi2-core-devel
@@ -235,8 +213,6 @@ BuildRequires:	xz
 BuildRequires:	zlib-devel >= 1.0.8
 BuildRequires:	zstd-devel >= 1.3
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
-
-%define		_enable_debug_packages	0
 
 %define		filterout	-flto
 
@@ -1121,7 +1097,6 @@ export VERBOSE=1
 	%{?with_ibmdb2:-DDB2_INCLUDE_DIR=%{_libdir}/clidriver/include} \
 	-DBUILD_SHARED_LIBS=ON \
 	-DBUILD_WITH_PCH=%{__ON_OFF pch} \
-	-DBUILD_qtwebengine=OFF \
 	%{?with_samurai:-DCMAKE_MAKE_PROGRAM:FILEPATH=/usr/bin/samu} \
 	-DCMAKE_INSTALL_PREFIX=%{_prefix} \
 	-DINSTALL_ARCHDATADIR=%{qt6dir} \
@@ -1141,6 +1116,8 @@ export VERBOSE=1
 	%{?with_oci:-DOracle_INCLUDE_DIR=%{_includedir}/oracle/client} \
 	-DQT_BUILD_EXAMPLES=OFF \
 	-DQT_DISABLE_RPATH=TRUE \
+	-DQT_NO_FEATURE_AUTO_RESET=ON \
+	-DQT_GENERATE_SBOM:BOOL=OFF \
 	-DQT_FEATURE_accessibility=ON \
 	-DQT_FEATURE_avx2=%{__ON_OFF avx2} \
 	-DQT_FEATURE_avx=%{__ON_OFF avx} \
@@ -1149,7 +1126,6 @@ export VERBOSE=1
 	-DQT_FEATURE_directfb=%{__ON_OFF directfb} \
 	-DQT_FEATURE_eglfs=%{__ON_OFF egl} \
 	-DQT_FEATURE_enable_new_dtags=ON \
-	-DQT_FEATURE_fontconfig=ON \
 	-DQT_FEATURE_glib=ON \
 	-DQT_FEATURE_gtk3=%{__ON_OFF gtk} \
 	-DQT_FEATURE_icu=ON \
@@ -1159,8 +1135,6 @@ export VERBOSE=1
 	-DQT_FEATURE_opengl_desktop=%{__ON_OFF opengl_desktop} \
 	-DQT_FEATURE_opengles2=%{__ON_OFF gles} \
 	-DQT_FEATURE_openssl_linked=ON \
-	-DQT_FEATURE_qml_jit=%{__ON_OFF qml_jit} \
-	-DQT_FEATURE_quick3dxr_openxr=%{__ON_OFF openxr} \
 	-DQT_FEATURE_reduce_relocations=%{__ON_OFF red_reloc} \
 	-DQT_FEATURE_relocatable=OFF \
 	-DQT_FEATURE_rpath=OFF \
@@ -1173,18 +1147,14 @@ export VERBOSE=1
 	-DQT_FEATURE_sql_psql=%{__ON_OFF pgsql} \
 	-DQT_FEATURE_sql_sqlite=%{__ON_OFF sqlite3} \
 	-DQT_FEATURE_sse2=%{__ON_OFF sse2} \
-	-DQT_FEATURE_sse3=%{__ON_OFF sse3} \
 	-DQT_FEATURE_sse4_1=%{__ON_OFF sse41} \
 	-DQT_FEATURE_sse4_2=%{__ON_OFF sse42} \
-	-DQT_FEATURE_ssse3=%{__ON_OFF ssse3} \
-	-DQT_FEATURE_statx=%{__ON_OFF statx} \
 	-DQT_FEATURE_system_doubleconversion=ON \
 	-DQT_FEATURE_system_freetype=ON \
 	-DQT_FEATURE_system_harfbuzz=ON \
 	-DQT_FEATURE_system_jpeg=ON \
 	-DQT_FEATURE_system_libjpeg=ON \
 	-DQT_FEATURE_system_libpng=ON \
-	%{?with_openxr:-DQT_FEATURE_system_openxr=ON} \
 	-DQT_FEATURE_system_pcre2=ON \
 	-DQT_FEATURE_system_png=ON \
 	-DQT_FEATURE_system_sqlite=ON \
@@ -1193,23 +1163,18 @@ export VERBOSE=1
 	-DQT_FEATURE_use_gold_linker=ON \
 	-DQT_FEATURE_xcb=ON \
 	-DQT_FEATURE_xcb_sm=ON \
-	-DQT_FEATURE_xkbcommon=ON \
-	-DQT_GENERATE_SBOM:BOOL=OFF
+	-DQT_FEATURE_xkbcommon=ON
 
 LD_LIBRARY_PATH=$(pwd)/build/%{_lib}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}} \
 %{__cmake} --build build --verbose %{_smp_mflags}
 
 %if %{with doc}
-#export QT_PLUGIN_PATH="$(pwd)/build/%{_lib}/qt6/plugins"
 %{__cmake} --build build --target docs --verbose %{_smp_mflags}
 %endif
 
 %install
 rm -rf $RPM_BUILD_ROOT
 install -d $RPM_BUILD_ROOT{%{_sysconfdir}/qt6,%{_bindir},%{_pkgconfigdir},%{qt6dir}/libexec}
-
-# for QtSolutions (qtlockedfile, qtsingleapplication, etc)
-install -d $RPM_BUILD_ROOT%{_includedir}/qt6/QtSolutions
 
 DESTDIR=$RPM_BUILD_ROOT %{__cmake} --install build/
 
