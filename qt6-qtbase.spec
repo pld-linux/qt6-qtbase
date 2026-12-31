@@ -5,13 +5,13 @@
 # together with module, and the rest of .cmake files in appropriate -devel subpackage.
 #
 # Bootstrap order:
-# 1. qt6-qtbase (can use old version for generating docs)
 # 2. --without doc
+#   qt6-qtbase
 #   qt6-qtshadertools
 #   qt6-qtsvg
 #   qt6-qtdeclarative
 #   qt6-qttools - this one provides qdoc
-# 3. Rebuild packages from 2. with doc
+# 3. Rebuild packages from 1. with doc
 # 4. Rest
 #
 # Conditional build:
