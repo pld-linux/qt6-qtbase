@@ -1226,12 +1226,8 @@ uic \
 done
 cd -
 
-install -d $RPM_BUILD_ROOT%{_examplesdir}/qt6
-for dir in qt* ; do
-	[ -d $dir/examples ] || continue
-	mkdir -p $RPM_BUILD_ROOT%{_examplesdir}/qt6/$dir
-	cp -a $dir/examples/* $RPM_BUILD_ROOT%{_examplesdir}/qt6/$dir/
-done
+mkdir -p $RPM_BUILD_ROOT%{_examplesdir}/%{name}
+cp -a examples/* $RPM_BUILD_ROOT%{_examplesdir}/%{name}
 
 install -d $RPM_BUILD_ROOT%{qt6dir}/plugins/styles
 
@@ -1914,7 +1910,7 @@ rm -rf $RPM_BUILD_ROOT
 
 %files examples
 %defattr(644,root,root,755)
-%{_examplesdir}/qt6
+%{_examplesdir}/%{name}
 
 %files -n qt6-build
 %defattr(644,root,root,755)
