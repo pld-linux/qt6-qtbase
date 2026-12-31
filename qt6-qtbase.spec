@@ -1176,6 +1176,9 @@ LD_LIBRARY_PATH=$(pwd)/build/%{_lib}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}} \
 rm -rf $RPM_BUILD_ROOT
 install -d $RPM_BUILD_ROOT{%{_sysconfdir}/qt6,%{_bindir},%{_pkgconfigdir},%{qt6dir}/libexec}
 
+# for QtSolutions (qtlockedfile, qtsingleapplication, etc)
+install -d $RPM_BUILD_ROOT%{_includedir}/qt6/QtSolutions
+
 DESTDIR=$RPM_BUILD_ROOT %{__cmake} --install build/
 
 %if %{with doc}
